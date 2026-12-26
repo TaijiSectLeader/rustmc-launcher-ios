@@ -1,3 +1,15 @@
+# MC Weather Launcher Mobile (iOS / TrollStore)
+
+这是 MC Weather Launcher 的手机版（iOS 14+，面向 TrollStore 巨魔侧载，不上架 App Store）。
+它基于开源项目 **AngelAura Amethyst (iOS)** 构建（GPL-3.0），保留其本地 Minecraft Java 版启动引擎（Java 运行时、GL4ES/ANGLE、触控与键鼠手柄、Forge/Fabric/OptiFine/Quilt 支持），并换上 MC Weather Launcher 的应用名与图标。完整源码在本仓库公开，遵循 GPL-3.0。
+
+- 应用显示名：MC Weather
+- Bundle ID：`com.taijisectleader.mcweather`
+- 安装包：GitHub Actions → **MC Weather iOS build** → 下载 `mc-weather-launcher-ios-0.15.0` 产物
+- 巨魔安装：安装 `*.slimmed-*-ios-trollstore.tipa` 或 `*-ios-trollstore.tipa`（带 JIT / 提高内存上限 entitlement）
+
+---
+
 # Angel Aura Amethyst (iOS)
 [![Development build](https://github.com/AngelAuraMC/Amethyst-iOS/actions/workflows/development.yml/badge.svg?branch=main)](https://github.com/AngelAuraMC/Amethyst-iOS/actions/workflows/development.yml)
 [![Crowdin](https://badges.crowdin.net/angelauramc/localized.svg)](https://crowdin.com/project/angelauramc)
