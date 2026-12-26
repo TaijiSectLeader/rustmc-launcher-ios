@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>MC Weather 工具箱</title>
+<style>
+:root{--bg:#0e151d;--panel:#16212d;--panel2:#1b2837;--line:#2b3d50;--cyan:#23d3ee;--cyan2:#0b8fa8;--text:#e8f1f8;--muted:#8ba0b5;--red:#e5484d;--green:#3dd68c;--amber:#f5a524;--radius:14px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-size:15px}
+body{padding-bottom:32px}
+.top{position:sticky;top:0;z-index:20;background:linear-gradient(180deg,#101a24 0%,#0e151d 100%);border-bottom:1px solid var(--line);padding:10px 12px 0}
+.top-row{display:flex;align-items:center;gap:10px;padding-bottom:8px}
+.back-btn{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--text);font-size:18px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+.top-title{font-size:17px;font-weight:700;letter-spacing:.3px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-title span{color:var(--cyan)}
+.badge{font-size:11px;color:var(--cyan);border:1px solid rgba(35,211,238,.45);background:rgba(35,211,238,.1);padding:3px 8px;border-radius:99px;white-space:nowrap}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 9px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:8px 14px;border-radius:99px;font-size:13px;cursor:pointer;transition:.15s}
+.tab.active{background:linear-gradient(135deg,var(--cyan) 0%,#18a9c4 100%);color:#04141a;border-color:transparent;font-weight:700}
+main{padding:12px;max-width:900px;margin:0 auto}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:12px}
+.card h3{margin:0 0 10px;font-size:15px;display:flex;align-items:center;gap:8px}
+.card .sub{color:var(--muted);font-size:12px;line-height:1.6}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row.between{justify-content:space-between}
+.grow{flex:1;min-width:0}
+.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:9px 14px;border-radius:10px;font-size:13px;cursor:pointer;transition:.15s;white-space:nowrap}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.primary{background:linear-gradient(135deg,var(--cyan) 0%,#149bb6 100%);color:#031319;border-color:transparent;font-weight:700}
+.btn.danger{background:rgba(229,72,77,.14);border-color:rgba(229,72,77,.5);color:#ff8a8e}
+.btn.small{padding:6px 10px;font-size:12px;border-radius:8px}
+.btn.ghost{background:transparent}
+input[type=text],input[type=password],input[type=url],select,textarea{background:#0d151e;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:9px 11px;font-size:14px;outline:none;width:100%;font-family:inherit}
+input:focus,select:focus,textarea:focus{border-color:var(--cyan)}
+select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:28px}
+label.field{display:block;font-size:12px;color:var(--muted);margin-bottom:10px}
+label.field span{display:block;margin-bottom:5px}
+label.field.inline{display:flex;align-items:center;gap:8px;margin:0}
+label.field.inline input[type=checkbox]{width:18px;height:18px;accent-color:var(--cyan);margin:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.muted{color:var(--muted);font-size:12px;line-height:1.65}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;word-break:break-all}
+.pill{font-size:11px;padding:2px 8px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.pill.green{color:var(--green);border-color:rgba(61,214,140,.45);background:rgba(61,214,140,.1)}
+.pill.red{color:#ff8a8e;border-color:rgba(229,72,77,.45);background:rgba(229,72,77,.1)}
+.pill.amber{color:var(--amber);border-color:rgba(245,165,36,.45);background:rgba(245,165,36,.1)}
+.list{display:flex;flex-direction:column;gap:8px}
+.item{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:10px 12px;display:flex;align-items:center;gap:10px}
+.item .icon{width:38px;height:38px;border-radius:10px;background:rgba(35,211,238,.12);border:1px solid rgba(35,211,238,.3);display:flex;align-items:center;justify-content:center;font-size:18px;flex:none}
+.item .meta{flex:1;min-width:0}
+.item .name{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .desc{font-size:11px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.empty{text-align:center;color:var(--muted);font-size:13px;padding:18px 8px}
+.rec-dot{width:9px;height:9px;border-radius:50%;background:#5b6b7b;display:inline-block}
+.rec-dot.on{background:var(--red);box-shadow:0 0 0 4px rgba(229,72,77,.2);animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(229,72,77,0)}}
+.rec-timer{font-size:32px;font-weight:700;letter-spacing:1px;font-variant-numeric:tabular-nums;line-height:1.1}
+.rec-main{width:100%;margin-top:12px;padding:14px;font-size:16px;border-radius:12px}
+.progress{height:6px;background:#0b131c;border-radius:99px;overflow:hidden;margin-top:8px}
+.progress>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),#5ef0ff);border-radius:99px;transition:width .25s linear}
+.lyrics{max-height:170px;overflow-y:auto;background:#0c141d;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:13px;line-height:1.9;color:var(--muted);scroll-behavior:smooth}
+.lyrics .ln{padding:1px 0}
+.lyrics .ln.active{color:var(--cyan);font-weight:700;font-size:14px}
+.switch-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.switch-row:last-child{border-bottom:none;padding-bottom:0}
+.switch-row .t{font-size:14px;font-weight:600}
+.switch-row .d{font-size:11px;color:var(--muted);margin-top:3px;line-height:1.55}
+.switch{position:relative;width:46px;height:26px;flex:none;border-radius:99px;background:#2a3a4b;cursor:pointer;transition:.2s;border:none;padding:0}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#dbe7f1;transition:.2s}
+.switch.on{background:var(--cyan)}
+.switch.on::after{transform:translateX(20px);background:#062026}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:#1b2b3a;border:1px solid var(--line);color:var(--text);padding:10px 16px;border-radius:11px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:99;max-width:88vw;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.45)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.diag-item{border-left:3px solid var(--line);padding:9px 11px;background:var(--panel2);border-radius:0 10px 10px 0;margin-bottom:8px}
+.diag-item.error{border-left-color:var(--red)}
+.diag-item.warn{border-left-color:var(--amber)}
+.diag-item.ok{border-left-color:var(--green)}
+.diag-item .dt{font-weight:700;font-size:13px}
+.diag-item .dd{font-size:12px;color:var(--muted);line-height:1.65;margin-top:3px}
+pre.logbox{background:#091017;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:10.5px;line-height:1.55;color:#b8c9d9;max-height:220px;overflow:auto;white-space:pre-wrap;word-break:break-all;margin:8px 0 0}
+.checkline{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.checkline:last-child{border-bottom:none}
+.checkline input{width:18px;height:18px;accent-color:var(--cyan)}
+.hidden{display:none!important}
+.banner{background:rgba(245,165,36,.1);border:1px solid rgba(245,165,36,.35);color:#ffd28a;border-radius:11px;padding:10px 12px;font-size:12px;line-height:1.6;margin-bottom:12px}
+.spinner{width:16px;height:16px;border:2px solid rgba(255,255,255,.25);border-top-color:var(--cyan);border-radius:50%;animation:spin .8s linear infinite;display:inline-block;vertical-align:-3px;margin-right:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (max-width:420px){.grid2{grid-template-columns:1fr}.grid3{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="top-row">
+    <button class="back-btn" id="backBtn" title="返回">‹</button>
+    <div class="top-title">MC Weather <span>工具箱</span></div>
+    <div class="badge" id="platformBadge">加载中</div>
+  </div>
+  <div class="tabs" id="tabs">
+    <button class="tab active" data-tab="record">录屏</button>
+    <button class="tab" data-tab="music">音乐</button>
+    <button class="tab" data-tab="maps">地图</button>
+    <button class="tab" data-tab="opt">优化</button>
+    <button class="tab" data-tab="pack">整合包</button>
+    <button class="tab" data-tab="ai">AI 诊断</button>
+  </div>
+</div>
+<main id="app"><div class="empty"><span class="spinner"></span>正在连接手机端能力…</div></main>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+/* ---------- native bridge shim ---------- */
+var seq=0, pending={};
+window.__mcwResolve=function(id,json,err){
+  var p=pending[id]; if(!p) return; delete pending[id];
+  if(err){ p.reject(new Error(String(err))); return; }
+  try{
+    var v=json?JSON.parse(json):null;
+    if(v && v.__error) p.reject(new Error(v.__error)); else p.resolve(v);
+  }catch(e){ p.reject(e); }
+};
+function nativeCall(id,method,paramsJson){
+  if(window.__mcwNativeCall){ window.__mcwNativeCall.post(id,method,paramsJson); }
+  else if(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.mcw){
+    window.webkit.messageHandlers.mcw.postMessage({id:id,method:method,params:JSON.parse(paramsJson)});
+  } else { window.__mcwResolve(id,null,'当前环境没有原生桥，请在 MC Weather 启动器中打开工具箱'); }
+}
+function mcwCall(method,params){
+  return new Promise(function(resolve,reject){
+    var id='c'+(++seq); pending[id]={resolve:resolve,reject:reject};
+    try{ nativeCall(id,method,JSON.stringify(params||{})); }
+    catch(e){ delete pending[id]; reject(e); }
+  });
+}
+window.mcw={call:mcwCall,onEvent:null};
+window.__mcwEvent=function(type,json){ if(window.mcw.onEvent){ try{ window.mcw.onEvent(type, JSON.parse(json)); }catch(e){} } };
+
+/* ---------- helpers ---------- */
+var app=document.getElementById('app'), toastEl=document.getElementById('toast'), toastTimer;
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function toast(msg){ toastEl.textContent=msg; toastEl.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(function(){toastEl.classList.remove('show');},2400); }
+function fmtSize(n){ if(n==null) return ''; if(n<1024) return n+' B'; if(n<1048576) return (n/1024).toFixed(1)+' KB'; if(n<1073741824) return (n/1048576).toFixed(1)+' MB'; return (n/1073741824).toFixed(2)+' GB'; }
+function fmtTime(sec){ sec=Math.max(0,Math.floor(sec||0)); var m=Math.floor(sec/60), s=sec%60; return (m<10?'0':'')+m+':'+(s<10?'0':'')+s; }
+function fmtDate(ms){ if(!ms) return ''; var d=new Date(ms); function p(n){return (n<10?'0':'')+n;} return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes()); }
+function fmtDur(sec){ sec=Math.round(sec||0); if(sec<60) return sec+' 秒'; return Math.floor(sec/60)+' 分 '+(sec%60)+' 秒'; }
+function readFileBase64(file, cb){
+  var r=new FileReader();
+  r.onload=function(){ var s=String(r.result||''); cb(s.substring(s.indexOf(',')+1)); };
+  r.onerror=function(){ toast('读取文件失败'); };
+  r.readAsDataURL(file);
+}
+function parseLrc(text){
+  if(!text) return [];
+  var out=[], lines=String(text).split(/\r?\n/), re=/\[(\d{1,2}):(\d{1,2})(?:[.:](\d{1,3}))?\]/g, m;
+  for(var i=0;i<lines.length;i++){
+    var line=lines[i], tags=[];
+    re.lastIndex=0;
+    while((m=re.exec(line))){ tags.push(parseInt(m[1],10)*60+parseInt(m[2],10)+(m[3]?parseFloat('0.'+m[3]):0)); }
+    var txt=line.replace(/\[[^\]]*\]/g,'').trim();
+    if(!tags.length) continue;
+    if(!txt) txt='♪';
+    for(var j=0;j<tags.length;j++) out.push({t:tags[j], text:txt});
+  }
+  out.sort(function(a,b){return a.t-b.t;});
+  return out;
+}
+function pickFiles(accept, multiple, cb){
+  var inp=document.createElement('input'); inp.type='file'; inp.accept=accept||''; if(multiple) inp.multiple=true;
+  inp.style.display='none'; document.body.appendChild(inp);
+  inp.onchange=function(){ cb(Array.prototype.slice.call(inp.files||[])); setTimeout(function(){inp.remove();},100); };
+  inp.click();
+}
+
+/* ---------- global state ---------- */
+var S={tab:'record', info:null, settings:{}, record:{recording:false,elapsedSec:0,file:''}, recordFiles:[], recTimer:null,
+  music:{section:'local', songs:[], current:null, status:{playing:false,positionMs:0,durationMs:0}, lyrics:[], lyricLine:-1, mode:'local', onlineResults:[], onlinePlatform:'netease', onlineCover:'', onlineTitle:''},
+  maps:[], opt:{lowMemory:false,threadTuning:false,gcTuning:false}, optAdvanced:{}, packResult:null, diag:null, aiBusy:false};
+var audioOnline=null;
+
+function boot(){
+  mcwCall('info').then(function(info){
+    S.info=info||{};
+    document.getElementById('platformBadge').textContent=(S.info.platform==='ios'?'iOS':'Android')+' '+(S.info.appVersion||'0.16.0');
+    return mcwCall('settings.get');
+  }).then(function(st){ S.settings=st||{}; if(!S.settings.aiPlatform) S.settings.aiPlatform='openai'; render(); })
+  .catch(function(e){ app.innerHTML='<div class="card"><h3>连接失败</h3><div class="muted">'+esc(e.message||e)+'</div></div>'; });
+}
+
+document.getElementById('backBtn').onclick=function(){ mcwCall('ui.close').catch(function(){ history.back(); }); };
+document.getElementById('tabs').addEventListener('click',function(e){
+  var t=e.target.closest('.tab'); if(!t) return;
+  S.tab=t.getAttribute('data-tab');
+  Array.prototype.forEach.call(document.querySelectorAll('.tab'),function(x){x.classList.toggle('active',x===t);});
+  stopOnlineAudio();
+  render();
+});
+
+/* =========================================================
+   1. 录屏
+   ========================================================= */
+function renderRecord(){
+  var r=S.record, on=!!r.recording;
+  app.innerHTML=
+  '<div class="card">'+
+    '<h3><span class="rec-dot '+(on?'on':'')+'"></span>'+(on?'正在录屏':'手机屏幕录制')+'</h3>'+
+    '<div class="muted">录制整个手机屏幕（含 Minecraft 游戏画面），停止后自动保存为 H.264 MP4，存入工具箱录屏目录，可在下方列表里分享或删除。</div>'+
+    '<div class="row between" style="margin-top:12px"><div class="rec-timer" id="recTimer">'+fmtTime(r.elapsedSec)+'</div><div class="muted mono" id="recFile" style="max-width:58%;text-align:right">'+(on?esc(r.file||''):'未在录屏')+'</div></div>'+
+    '<div class="grid3" style="margin-top:12px">'+
+      '<label class="field"><span>帧率</span><select id="recFps" '+(on?'disabled':'')+'><option value="30">30 FPS</option><option value="60">60 FPS</option></select></label>'+
+      '<label class="field"><span>画质</span><select id="recQuality" '+(on?'disabled':'')+'><option value="high">高</option><option value="medium" selected>中</option><option value="low">低</option></select></label>'+
+      '<label class="field"><span>分辨率</span><select id="recRes" '+(on?'disabled':'')+'><option value="original">原始分辨率</option><option value="1080p">1080p</option><option value="720p">720p</option></select></label>'+
+    '</div>'+
+    '<button class="btn '+(on?'danger':'primary')+' rec-main" id="recToggle">'+(on?'■ 停止录屏并保存':'● 开始录屏')+'</button>'+
+    '<div class="muted" style="margin-top:10px">保存目录：<span class="mono">'+esc((S.info&&S.info.recordingsDir)||'—')+'</span></div>'+
+    '<div class="muted" style="margin-top:4px">提示：首次使用会弹出系统录屏授权，请选择“开始录制/允许”。Android 会显示录屏通知；iOS 需要先在“设置”允许录屏。</div>'+
+  '</div>'+
+  '<div class="card"><div class="row between"><h3 style="margin:0">已保存的录屏</h3><button class="btn small" id="recRefresh">刷新列表</button></div><div class="list" id="recList" style="margin-top:10px">'+
+    (S.recordFiles.length? S.recordFiles.map(function(f){
+      return '<div class="item"><div class="icon">🎬</div><div class="meta"><div class="name">'+esc(f.name)+'</div><div class="desc">'+fmtSize(f.size)+(f.durationSec?' · '+fmtDur(f.durationSec):'')+' · '+fmtDate(f.mtime)+'</div></div>'+
+        '<button class="btn small" data-rec-share="'+esc(f.path)+'">分享</button><button class="btn small danger" data-rec-del="'+esc(f.path)+'">删除</button></div>';
+    }).join(''):'<div class="empty">还没有录屏文件</div>')+
+  '</div></div>';
+  var fpsEl=document.getElementById('recFps'), qEl=document.getElementById('recQuality'), rsEl=document.getElementById('recRes');
+  try{
+    var saved=JSON.parse(localStorage.getItem('mcw.recording.settings')||'{}');
+    if(saved.fps) fpsEl.value=String(saved.fps); if(saved.quality) qEl.value=saved.quality; if(saved.resolution) rsEl.value=saved.resolution;
+  }catch(e){}
+  document.getElementById('recToggle').onclick=function(){
+    if(S.record.recording){ stopRecording(); }
+    else {
+      var st={fps:parseInt(fpsEl.value,10)||30,quality:qEl.value,resolution:rsEl.value};
+      try{ localStorage.setItem('mcw.recording.settings',JSON.stringify(st)); }catch(e){}
+      this.disabled=true; this.innerHTML='<span class="spinner"></span>正在请求录屏授权…';
+      mcwCall('record.start',st).then(function(){ toast('已发起录屏，请在系统弹窗中确认'); setTimeout(refreshRecordStatus,700); })
+        .catch(function(e){ toast('无法开始录屏：'+(e.message||e)); renderRecord(); });
+    }
+  };
+  document.getElementById('recRefresh').onclick=function(){ loadRecordFiles(); };
+  document.getElementById('recList').onclick=function(e){
+    var del=e.target.closest('[data-rec-del]'), sh=e.target.closest('[data-rec-share]');
+    if(del){
+      mcwCall('record.delete',{path:del.getAttribute('data-rec-del')}).then(function(){ toast('已删除'); loadRecordFiles(); }).catch(function(err){ toast('删除失败：'+(err.message||err)); });
+    }else if(sh){
+      mcwCall('record.share',{path:sh.getAttribute('data-rec-share')}).then(function(r){ if(r && r.unsupported) toast('请在系统文件管理器或录屏列表中使用分享'); })
+        .catch(function(err){ toast('分享失败：'+(err.message||err)); });
+    }
+  };
+}
+function refreshRecordStatus(){
+  if(S.tab!=='record' && !S.record.recording) return;
+  mcwCall('record.status').then(function(st){
+    st=st||{}; var was=S.record.recording;
+    S.record=st;
+    if(S.tab==='record'){
+      var dot=document.querySelector('.rec-dot'), tm=document.getElementById('recTimer'), fl=document.getElementById('recFile'), btn=document.getElementById('recToggle');
+      if(dot) dot.classList.toggle('on',!!st.recording);
+      if(tm) tm.textContent=fmtTime(st.elapsedSec);
+      if(fl) fl.textContent=st.recording?(st.file||'录制中…'):'未在录屏';
+      if(btn && was!==!!st.recording){ renderRecord(); }
+      if(!st.recording && st.error){ toast('录屏：'+st.error); st.error=''; }
+    }
+    if(was && !st.recording){ toast('录屏已保存'); loadRecordFiles(); }
+  }).catch(function(){});
+}
+function stopRecording(){
+  var btn=document.getElementById('recToggle'); if(btn){ btn.disabled=true; btn.innerHTML='<span class="spinner"></span>正在保存 MP4…'; }
+  mcwCall('record.stop').then(function(){ setTimeout(function(){ refreshRecordStatus(); loadRecordFiles(); },500); }).catch(function(e){ toast('停止失败：'+(e.message||e)); renderRecord(); });
+}
+function loadRecordFiles(){
+  mcwCall('record.list').then(function(list){ S.recordFiles=list||[]; if(S.tab==='record') renderRecord(); }).catch(function(e){ toast('读取录屏列表失败'); });
+}
+
+/* =========================================================
+   2. 音乐
+   ========================================================= */
+var AUDIO_EXT=['mp3','flac','wav','ogg','m4a','aac','opus','wma'];
+function songIcon(name){ var e=(name.split('.').pop()||'').toLowerCase(); return e==='flac'?'💽':(e==='wav'?'🎼':'🎵'); }
+function renderMusic(){
+  var m=S.music, st=m.status||{};
+  var localHtml=
+    '<div class="card"><div class="row between"><h3 style="margin:0">本地音乐</h3><button class="btn small" id="musicRefresh">刷新歌曲</button></div>'+
+      '<div class="muted" style="margin-top:6px">默认扫描系统“音乐”文件夹与工具箱音乐目录。歌词自动匹配同名 .lrc 文件。</div>'+
+      '<div class="muted mono" style="margin-top:4px">'+esc(((S.info&&S.info.musicDirs)||[]).join('\n'))+'</div>'+
+      '<div class="list" style="margin-top:10px" id="musicList">'+
+        (m.songs.length? m.songs.map(function(s,i){
+          var active=m.current && m.current.path===s.path;
+          return '<div class="item" '+(active?'style="border-color:var(--cyan)"':'')+'><div class="icon">'+songIcon(s.name)+'</div><div class="meta"><div class="name">'+esc(s.title||s.name.replace(/\.[^.]+$/,''))+'</div><div class="desc">'+esc(s.artist||'')+(s.artist?' · ':'')+esc(s.name)+(s.durationMs?' · '+fmtTime(s.durationMs/1000):'')+(s.hasLyrics?' · 有歌词':'')+'</div></div>'+
+            '<button class="btn small '+(active&&st.playing?'primary':'')+'" data-play-local="'+i+'">'+(active&&st.playing?'暂停':'播放')+'</button></div>';
+        }).join(''):'<div class="empty">还没有本地歌曲，点击“刷新歌曲”，或把 MP3/FLAC 放进系统音乐文件夹</div>')+
+      '</div>'+
+    '</div>'+
+    '<div class="card" id="playerCard" '+(m.current?'':'style="display:none"')+'>'+
+      '<h3>正在播放 <span class="pill" id="playStatePill">'+(st.playing?'播放中':'已暂停')+'</span></h3>'+
+      '<div class="row"><div class="icon" style="width:42px;height:42px;border-radius:11px;background:rgba(35,211,238,.12);display:flex;align-items:center;justify-content:center;font-size:20px">🎵</div><div class="grow"><div class="name" id="nowTitle" style="font-weight:600">'+esc(m.current?(m.current.title||m.current.name):'')+'</div><div class="desc muted mono" id="nowPath">'+esc(m.current?(m.current.name||''):'')+'</div></div></div>'+
+      '<div class="progress"><i id="musicProg"></i></div>'+
+      '<div class="row between" style="margin-top:6px"><span class="muted" id="musicPos">00:00</span><span class="muted" id="musicDur">00:00</span></div>'+
+      '<div class="row" style="margin-top:10px"><button class="btn primary grow" id="musicToggle">'+(st.playing?'暂停':'继续播放')+'</button><button class="btn danger" id="musicStop">停止</button></div>'+
+      '<div class="lyrics" id="lyricsBox">'+(m.lyrics.length? m.lyrics.map(function(l,i){return '<div class="ln" data-ln="'+i+'">'+esc(l.text)+'</div>';}).join(''):'<div class="empty" style="padding:6px">暂无歌词（同名 .lrc 文件会自动显示）</div>')+'</div>'+
+    '</div>';
+  var onlineHtml=
+    '<div class="card"><h3>在线搜歌</h3>'+
+      '<div class="row"><select id="onlinePlatform" style="width:130px"><option value="netease">网易云音乐</option><option value="itunes">iTunes</option></select><input type="text" id="onlineQuery" class="grow" placeholder="输入歌名 / 歌手"><button class="btn primary" id="onlineSearchBtn">搜索</button></div>'+
+      '<div class="muted" style="margin-top:7px">在线播放不需要下载，直接流式播放；网易云歌曲可下载到工具箱音乐目录。</div>'+
+      '<div class="list" style="margin-top:10px" id="onlineList">'+
+        (m.onlineResults.length? m.onlineResults.map(function(x,i){
+          return '<div class="item"><div class="icon">'+(x.cover?'<img src="'+esc(x.cover)+'" style="width:100%;height:100%;object-fit:cover;border-radius:9px">':'🎧')+'</div><div class="meta"><div class="name">'+esc(x.title)+'</div><div class="desc">'+esc(x.artist)+(x.album?' · '+esc(x.album):'')+(x.durationMs?' · '+fmtTime(x.durationMs/1000):'')+'</div></div>'+
+            '<button class="btn small primary" data-online-play="'+i+'">播放</button>'+(x.downloadable?'<button class="btn small" data-online-dl="'+i+'">下载</button>':'')+'</div>';
+        }).join(''):'<div class="empty">搜索你想听的歌</div>')+
+      '</div>'+
+    '</div>';
+  app.innerHTML=
+    '<div class="card" style="padding:8px"><div class="grid2" style="gap:6px">'+
+      '<button class="btn '+(m.section==='local'?'primary':'ghost')+'" id="musicTabLocal">本地音乐</button>'+
+      '<button class="btn '+(m.section==='online'?'primary':'ghost')+'" id="musicTabOnline">在线搜歌</button>'+
+    '</div></div>'+
+    (m.section==='local'?localHtml:onlineHtml)+
+    '<div class="card" id="onlinePlayerCard" style="'+(m.mode==='online'&&m.onlineTitle?'':'display:none')+'">'+
+      '<h3>在线播放 <span class="pill green">流式</span></h3>'+
+      '<div class="row"><div class="icon" id="onlineCover" style="width:46px;height:46px;border-radius:11px;background:rgba(35,211,238,.12);display:flex;align-items:center;justify-content:center;font-size:20px;overflow:hidden">'+(m.onlineCover?'<img src="'+esc(m.onlineCover)+'" style="width:100%;height:100%;object-fit:cover">':'🎧')+'</div><div class="grow"><div class="name" id="onlineTitle" style="font-weight:600">'+esc(m.onlineTitle||'')+'</div><div class="desc muted" id="onlineSub">'+(m.onlineSub?esc(m.onlineSub):'')+'</div></div></div>'+
+      '<div class="progress"><i id="onlineProg"></i></div>'+
+      '<div class="row between" style="margin-top:6px"><span class="muted" id="onlinePos">00:00</span><span class="muted" id="onlineDur">00:00</span></div>'+
+      '<div class="row" style="margin-top:10px"><button class="btn primary grow" id="onlineToggle">暂停</button><button class="btn danger" id="onlineStop">停止</button></div>'+
+      '<div class="lyrics" id="onlineLyrics"><div class="empty" style="padding:6px">正在获取歌词…</div></div>'+
+    '</div>';
+  document.getElementById('musicTabLocal').onclick=function(){ stopOnlineAudio(); S.music.section='local'; renderMusic(); };
+  document.getElementById('musicTabOnline').onclick=function(){ stopNativeMusic(); S.music.section='online'; renderMusic(); };
+  document.getElementById('onlinePlatform').value=m.onlinePlatform||'netease';
+  document.getElementById('onlinePlatform').onchange=function(){ m.onlinePlatform=this.value; };
+  document.getElementById('onlineQuery').onkeydown=function(e){ if(e.key==='Enter'){ doOnlineSearch(); } };
+  document.getElementById('onlineSearchBtn').onclick=doOnlineSearch;
+  var mr=document.getElementById('musicRefresh'); if(mr) mr.onclick=function(){ loadLocalSongs(true); };
+  var ml=document.getElementById('musicList');
+  if(ml) ml.onclick=function(e){
+    var b=e.target.closest('[data-play-local]'); if(!b) return;
+    var s=S.music.songs[parseInt(b.getAttribute('data-play-local'),10)]; if(!s) return;
+    if(S.music.current && S.music.current.path===s.path && S.music.status.playing){ pauseLocal(); return; }
+    stopOnlineAudio();
+    if(S.music.current && S.music.current.path===s.path && !S.music.status.playing){ resumeLocal(); return; }
+    playLocalSong(s);
+  };
+  var mt=document.getElementById('musicToggle'); if(mt) mt.onclick=function(){ if(S.music.status.playing) pauseLocal(); else resumeLocal(); };
+  var ms=document.getElementById('musicStop'); if(ms) ms.onclick=function(){ stopNativeMusic(); renderMusic(); };
+  var ol=document.getElementById('onlineList');
+  if(ol) ol.onclick=function(e){
+    var pb=e.target.closest('[data-online-play]'), db=e.target.closest('[data-online-dl]');
+    if(pb){ var x=S.music.onlineResults[parseInt(pb.getAttribute('data-online-play'),10)]; if(x) playOnlineSong(x); }
+    else if(db){ var y=S.music.onlineResults[parseInt(db.getAttribute('data-online-dl'),10)]; if(y) downloadOnlineSong(y); }
+  };
+  var ot=document.getElementById('onlineToggle'); if(ot) ot.onclick=function(){ if(!audioOnline) return; if(audioOnline.paused){ audioOnline.play(); } else { audioOnline.pause(); } updateOnlineButtons(); };
+  var os=document.getElementById('onlineStop'); if(os) os.onclick=function(){ stopOnlineAudio(); };
+  bindLyricsScroll('lyricsBox');
+  bindLyricsScroll('onlineLyrics');
+  updateMusicProgressUI();
+}
+function bindLyricsScroll(){}
+function loadLocalSongs(showToast){
+  mcwCall('music.list').then(function(res){
+    S.music.songs=(res&&res.songs)||[];
+    if(showToast) toast('共找到 '+S.music.songs.length+' 首本地歌曲');
+    if(S.tab==='music' && S.music.section==='local') renderMusic();
+  }).catch(function(e){ toast('读取本地音乐失败：'+(e.message||e)); });
+}
+function playLocalSong(s){
+  stopOnlineAudio();
+  if(audioOnline){ audioOnline.pause(); audioOnline=null; }
+  mcwCall('music.play',{path:s.path}).then(function(r){
+    S.music.mode='local'; S.music.current=s; S.music.status={playing:true,positionMs:0,durationMs:(r&&r.durationMs)||s.durationMs||0};
+    S.music.lyrics=[]; S.music.lyricLine=-1;
+    return mcwCall('music.lyrics',{path:s.path, dataPath:s.dataPath}).then(function(l){
+      S.music.lyrics=parseLrc(l&&l.lrc); renderMusic();
+      if(l&&l.lrc && !S.music.lyrics.length){ toast('歌词文件存在但未识别时间轴'); }
+    }).catch(function(){ renderMusic(); });
+  }).catch(function(e){ toast('播放失败：'+(e.message||e)); });
+}
+function pauseLocal(){ mcwCall('music.pause').then(function(){ S.music.status.playing=false; renderMusic(); }).catch(function(){}); }
+function resumeLocal(){ mcwCall('music.resume').then(function(){ S.music.status.playing=true; renderMusic(); }).catch(function(){}); }
+function stopNativeMusic(){ mcwCall('music.stop').then(function(){ S.music.status.playing=false; S.music.status.positionMs=0; if(S.tab==='music') renderMusic(); }).catch(function(){}); }
+function updateMusicProgressUI(){
+  if(S.tab!=='music') return;
+  var st=S.music.status||{}, dur=st.durationMs||0, pos=st.positionMs||0, pct=dur?Math.min(100,pos/dur*100):0;
+  var prog=document.getElementById('musicProg'); if(prog) prog.style.width=pct+'%';
+  var p=document.getElementById('musicPos'); if(p) p.textContent=fmtTime(pos/1000);
+  var d=document.getElementById('musicDur'); if(d) d.textContent=fmtTime(dur/1000);
+  var pill=document.getElementById('playStatePill'); if(pill) pill.textContent=st.playing?'播放中':'已暂停';
+  var tb=document.getElementById('musicToggle'); if(tb) tb.textContent=st.playing?'暂停':'继续播放';
+  var lic=S.music.lyrics; if(lic.length){
+    var t=pos/1000, idx=-1;
+    for(var i=0;i<lic.length;i++){ if(lic[i].t<=t) idx=i; else break; }
+    if(idx!==S.music.lyricLine){
+      S.music.lyricLine=idx;
+      var box=document.getElementById('lyricsBox'); if(box){
+        Array.prototype.forEach.call(box.querySelectorAll('.ln'),function(el){ el.classList.toggle('active', parseInt(el.getAttribute('data-ln'),10)===idx); });
+        var act=box.querySelector('.ln.active'); if(act){ box.scrollTop=Math.max(0, act.offsetTop-box.clientHeight/2+14); }
+      }
+    }
+  }
+}
+setInterval(function(){
+  if(S.tab==='music' && S.music.mode==='local' && S.music.current){
+    mcwCall('music.status').then(function(st){
+      if(!st) return; var was=S.music.status.playing; S.music.status=st;
+      if(was && !st.playing && st.positionMs>=st.durationMs && st.durationMs>0){ S.music.status.playing=false; }
+      var tb=document.getElementById('musicToggle'); if(tb) tb.textContent=st.playing?'暂停':'继续播放';
+      updateMusicProgressUI();
+    }).catch(function(){});
+  }
+},500);
+
+/* ----- online search ----- */
+function doOnlineSearch(){
+  var q=(document.getElementById('onlineQuery').value||'').trim(); if(!q){ toast('请输入歌名或歌手'); return; }
+  var plat=S.music.onlinePlatform||'netease';
+  var listEl=document.getElementById('onlineList'); listEl.innerHTML='<div class="empty"><span class="spinner"></span>搜索中…</div>';
+  var p;
+  if(plat==='netease'){
+    p=mcwCall('http.request',{url:'https://music.163.com/api/search/get/web?s='+encodeURIComponent(q)+'&type=1&limit=20&offset=0',headers:{'Referer':'https://music.163.com/','User-Agent':'Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36'}}).then(function(r){
+      var data=JSON.parse(r.body||'{}'); var songs=((data.result&&data.result.songs)||[]).map(function(x){
+        return {id:x.id, title:x.name, artist:((x.artists||[]).map(function(a){return a.name;}).join(' / '))||'未知歌手', album:(x.album&&x.album.name)||'', durationMs:x.duration||0,
+          url:'https://music.163.com/song/media/outer/url?id='+x.id+'.mp3', cover:(x.album&&x.album.picUrl)?x.album.picUrl+'?param=80y80':'', downloadable:true, source:'netease'};
+      });
+      if(!songs.length && data.code && data.code!==200) throw new Error('网易云接口返回 code='+data.code);
+      return songs;
+    });
+  }else{
+    p=mcwCall('http.request',{url:'https://itunes.apple.com/search?term='+encodeURIComponent(q)+'&entity=song&limit=20&country=CN'}).then(function(r){
+      var data=JSON.parse(r.body||'{}');
+      return (data.results||[]).map(function(x){
+        return {id:x.trackId, title:x.trackName, artist:x.artistName||'', album:x.collectionName||'', durationMs:x.trackTimeMillis||0,
+          url:x.previewUrl||'', cover:x.artworkUrl100||'', downloadable:false, source:'itunes', preview:true};
+      }).filter(function(x){return !!x.url;});
+    });
+  }
+  p.then(function(songs){
+    S.music.onlineResults=songs;
+    if(S.tab==='music') renderMusic();
+    if(!songs.length) toast('没有搜索到结果，换个平台试试');
+  }).catch(function(e){
+    listEl.innerHTML='<div class="empty">搜索失败：'+esc(e.message||e)+'<br><button class="btn small" style="margin-top:8px" onclick="document.getElementById(\'onlineSearchBtn\').click()">重试</button></div>';
+  });
+}
+function stopOnlineAudio(){
+  if(audioOnline){ try{audioOnline.pause();}catch(e){} audioOnline.src=''; audioOnline=null; }
+  var c=document.getElementById('onlinePlayerCard'); if(c) c.style.display='none';
+}
+function playOnlineSong(x){
+  stopNativeMusic();
+  stopOnlineAudio();
+  S.music.mode='online'; S.music.onlineTitle=x.title; S.music.onlineSub=x.artist+(x.album?' · '+x.album:'')+(x.preview?' · 试听片段':''); S.music.onlineCover=x.cover||''; S.music.onlineStreamUrl=x.url;
+  S.music.lyrics=[]; S.music.lyricLine=-1; S.music.onlineLyrics=[]; S.music.onlineLyricLine=-1;
+  renderMusic();
+  var card=document.getElementById('onlinePlayerCard'); if(card) card.style.display='';
+  var a=new Audio(); a.preload='auto'; a.src=x.url; audioOnline=a;
+  a.addEventListener('timeupdate',function(){ updateOnlineUI(); });
+  a.addEventListener('loadedmetadata',function(){ updateOnlineUI(); });
+  a.addEventListener('ended',function(){ var b=document.getElementById('onlineToggle'); if(b) b.textContent='重新播放'; });
+  a.addEventListener('error',function(){ toast('在线播放失败：资源可能失效或受版权限制，可尝试换平台或 iTunes'); });
+  a.play().then(function(){ updateOnlineButtons(); }).catch(function(err){ toast('播放被拒：'+(err.message||err)); });
+  fetchOnlineLyrics(x);
+}
+function updateOnlineButtons(){
+  var b=document.getElementById('onlineToggle'); if(!b) return;
+  if(!audioOnline){ b.textContent='播放'; return; }
+  b.textContent=audioOnline.paused?'继续播放':'暂停';
+}
+function updateOnlineUI(){
+  if(!audioOnline) return;
+  var dur=isFinite(audioOnline.duration)?audioOnline.duration*1000:0, pos=(audioOnline.currentTime||0)*1000;
+  var prog=document.getElementById('onlineProg'); if(prog) prog.style.width=(dur?Math.min(100,pos/dur*100):0)+'%';
+  var p=document.getElementById('onlinePos'); if(p) p.textContent=fmtTime(pos/1000);
+  var d=document.getElementById('onlineDur'); if(d) d.textContent=fmtTime(dur/1000);
+  var lic=S.music.onlineLyrics||[]; if(lic.length){
+    var t=pos/1000, idx=-1; for(var i=0;i<lic.length;i++){ if(lic[i].t<=t) idx=i; else break; }
+    if(idx!==S.music.onlineLyricLine){
+      S.music.onlineLyricLine=idx;
+      var box=document.getElementById('onlineLyrics'); if(box){
+        Array.prototype.forEach.call(box.querySelectorAll('.ln'),function(el){ el.classList.toggle('active',parseInt(el.getAttribute('data-ln'),10)===idx); });
+        var act=box.querySelector('.ln.active'); if(act) box.scrollTop=Math.max(0,act.offsetTop-box.clientHeight/2+14);
+      }
+    }
+  }
+}
+function fetchOnlineLyrics(x){
+  var box=document.getElementById('onlineLyrics'); if(box) box.innerHTML='<div class="empty" style="padding:6px"><span class="spinner"></span>正在获取歌词…</div>';
+  var dur=Math.round((x.durationMs||0)/1000);
+  var tryLrclib=function(){
+    return mcwCall('http.request',{url:'https://lrclib.net/api/get?artist_name='+encodeURIComponent(x.artist||'')+'&track_name='+encodeURIComponent(x.title||'')+(dur?'&duration='+dur:''),headers:{'User-Agent':'MCWeatherToolbox/0.16'}})
+      .then(function(r){ var d=JSON.parse(r.body||'{}'); if(d && d.syncedLyrics) return d.syncedLyrics; if(d && d.plainLyrics) return d.plainLyrics; return ''; });
+  };
+  var apply=function(lrc){
+    var parsed=parseLrc(lrc);
+    if(parsed.length){ S.music.onlineLyrics=parsed; S.music.onlineLyricLine=-1;
+      if(box) box.innerHTML=parsed.map(function(l,i){return '<div class="ln" data-ln="'+i+'">'+esc(l.text)+'</div>';}).join('');
+    }else if(lrc && String(lrc).trim()){
+      if(box) box.innerHTML='<div class="ln active">歌词（无时间轴）</div><div class="ln" style="white-space:pre-wrap">'+esc(String(lrc).trim())+'</div>';
+    }else{
+      if(box) box.innerHTML='<div class="empty" style="padding:6px">暂无歌词</div>';
+    }
+  };
+  if(x.source==='netease'){
+    mcwCall('http.request',{url:'https://music.163.com/api/song/lyric?id='+x.id+'&lv=1&kv=1&tv=-1',headers:{'Referer':'https://music.163.com/','User-Agent':'Mozilla/5.0'}})
+      .then(function(r){ var d=JSON.parse(r.body||'{}'); return (d.lrc&&d.lrc.lyric)||''; })
+      .then(function(lrc){ if(lrc) apply(lrc); else return tryLrclib().then(apply); })
+      .catch(function(){ return tryLrclib().then(apply).catch(function(){ apply(''); }); });
+  }else{
+    tryLrclib().then(apply).catch(function(){ apply(''); });
+  }
+}
+function downloadOnlineSong(x){
+  if(!x.downloadable){ toast('iTunes 仅提供 30 秒试听流，不提供下载'); return; }
+  toast('开始下载：'+x.title);
+  mcwCall('music.download',{url:x.url, name:(x.artist?x.artist+' - ':'')+x.title+'.mp3'}).then(function(r){
+    toast('已下载到：'+(r&&r.path||'工具箱音乐目录')); loadLocalSongs(false);
+  }).catch(function(e){ toast('下载失败：'+(e.message||e)); });
+}
+
+/* =========================================================
+   3. 地图管理
+   ========================================================= */
+function renderMaps(){
+  app.innerHTML=
+  '<div class="card"><h3>地图管理</h3>'+
+    '<div class="muted">存档来自游戏目录的 saves 文件夹。可把地图打包导出为 zip 备份，或从 zip 导入/恢复地图。</div>'+
+    '<div class="muted mono" style="margin-top:4px">'+esc(((S.info&&S.info.savesDirs)||[]).join('\n'))+'</div>'+
+    '<div class="row" style="margin-top:10px"><button class="btn primary" id="mapImportBtn">导入地图 zip</button><button class="btn" id="mapRefreshBtn">刷新地图列表</button></div>'+
+    '<div class="muted" style="margin-top:6px">导入的 zip 可以直接是地图文件夹压缩包（内部含 level.dat），也支持包含多个地图的压缩包。</div>'+
+    '<div class="list" style="margin-top:10px" id="mapList">'+
+      (S.maps.length? S.maps.map(function(mp){
+        return '<div class="item"><div class="icon">🗺️</div><div class="meta"><div class="name">'+esc(mp.name)+'</div><div class="desc">'+fmtSize(mp.size)+' · 修改于 '+fmtDate(mp.mtime)+' · '+esc(mp.source||'saves')+'</div></div>'+
+          '<button class="btn small" data-map-export="'+esc(mp.name)+'">导出</button><button class="btn small" data-map-rename="'+esc(mp.name)+'">改名</button><button class="btn small danger" data-map-del="'+esc(mp.name)+'">删除</button></div>';
+      }).join(''):'<div class="empty">还没有地图存档，先进入游戏创建世界或从外部导入</div>')+
+    '</div>'+
+  '</div>'+
+  '<div class="card"><h3>导入 / 导出说明</h3><div class="muted">· 导出会在系统“下载/MCWWeather”或工具箱导出目录生成 <b>地图名.zip</b>，iOS 会同时弹出分享面板，可存到“文件”。<br>· 导入时若 zip 内部只有一个顶层文件夹，会自动使用该文件夹名；否则使用压缩包文件名。<br>· 同名地图会被覆盖前先备份为 <b>地图名.bak_时间</b>。</div></div>';
+  document.getElementById('mapRefreshBtn').onclick=loadMaps;
+  document.getElementById('mapImportBtn').onclick=function(){
+    pickFiles('.zip,application/zip',false,function(files){
+      var f=files&&files[0]; if(!f) return;
+      toast('正在导入 '+f.name+' …');
+      var baseName=f.name.replace(/\.zip$/i,'').replace(/[\\/:*?"<>|]/g,'_')||('导入地图_'+Date.now());
+      if(S.info && S.info.platform==='android'){
+        mcwCall('files.lastPickedUri').then(function(r){
+          var uri=r&&r.uri; if(!uri) throw new Error('未获取到文件路径');
+          return mcwCall('maps.importUri',{uri:uri, name:baseName});
+        }).then(function(r){ toast('导入成功：'+(r&&r.imported||'')); loadMaps(); })
+        .catch(function(e){ toast('导入失败：'+(e.message||e)); });
+      }else{
+        readFileBase64(f,function(b64){
+          mcwCall('maps.importBase64',{name:baseName,data:b64}).then(function(r){ toast('导入成功：'+(r&&r.imported||'')); loadMaps(); })
+            .catch(function(e){ toast('导入失败：'+(e.message||e)); });
+        });
+      }
+    });
+  };
+  document.getElementById('mapList').onclick=function(e){
+    var ex=e.target.closest('[data-map-export]'), rn=e.target.closest('[data-map-rename]'), dl=e.target.closest('[data-map-del]');
+    if(ex){
+      var name=ex.getAttribute('data-map-export'); ex.disabled=true; ex.textContent='导出中…';
+      mcwCall('maps.export',{name:name}).then(function(r){
+        toast('已导出：'+(r&&r.path||name+'.zip'));
+        loadMaps();
+      }).catch(function(err){ toast('导出失败：'+(err.message||err)); }).then(function(){ ex.disabled=false; ex.textContent='导出'; });
+    }else if(rn){
+      var old=rn.getAttribute('data-map-rename');
+      var nn=prompt('输入新的地图名称（不能包含 / \\ : * ? " < > |）',old);
+      if(!nn || nn===old) return;
+      mcwCall('maps.rename',{name:old,newName:nn.trim()}).then(function(){ toast('已改名'); loadMaps(); }).catch(function(err){ toast('改名失败：'+(err.message||err)); });
+    }else if(dl){
+      var n=dl.getAttribute('data-map-del');
+      if(!confirm('确定删除地图“'+n+'”吗？此操作不可恢复！')) return;
+      mcwCall('maps.delete',{name:n}).then(function(){ toast('已删除'); loadMaps(); }).catch(function(err){ toast('删除失败：'+(err.message||err)); });
+    }
+  };
+}
+function loadMaps(){
+  mcwCall('maps.list').then(function(list){ S.maps=list||[]; if(S.tab==='maps') renderMaps(); }).catch(function(e){ toast('读取地图失败：'+(e.message||e)); });
+}
+
+/* =========================================================
+   4. 游戏优化
+   ========================================================= */
+var PERF_MODS=[
+  {slug:'sodium', name:'Sodium（钠）', desc:'渲染引擎重写，大幅提高帧率（Fabric）'},
+  {slug:'lithium', name:'Lithium（锂）', desc:'优化游戏逻辑与物理运算（Fabric）'},
+  {slug:'ferrite-core', name:'FerriteCore', desc:'降低内存占用（Fabric/Forge）'},
+  {slug:'entityculling', name:'EntityCulling', desc:'剔除看不见的实体渲染（Fabric/Forge）'}
+];
+function renderOpt(){
+  var o=S.opt;
+  app.innerHTML=
+  '<div class="card"><h3>JVM 启动优化</h3>'+
+    '<div class="muted">这些选项会写入启动器的 JVM 参数，下次启动游戏生效。低内存模式参考 HMCL 思路，适合手机内存较小的场景。</div>'+
+    '<div style="margin-top:8px">'+
+      '<div class="switch-row"><div><div class="t">低内存优化</div><div class="d">启用 G1GC 低内存参数（G1NewSizePercent=20、G1ReservePercent=20、MaxGCPauseMillis=50、ParallelRefProc），降低内存峰值和卡顿。不改动你设置的内存上限。</div></div><button class="switch '+(o.lowMemory?'on':'')+'" data-opt="lowMemory"></button></div>'+
+      '<div class="switch-row"><div><div class="t">启动线程调优（实验性）</div><div class="d">根据手机 CPU 核心数（检测到 '+(S.info&&S.info.cores||'?')+' 核）注入 -DminecraftMainThreadPoolSize 与 -DminecraftBootstrapThreadPoolSize，加快启动阶段资源加载。若出现启动异常可关闭。</div></div><button class="switch '+(o.threadTuning?'on':'')+'" data-opt="threadTuning"></button></div>'+
+      '<div class="switch-row"><div><div class="t">GC 调优</div><div class="d">启用字符串去重与禁用显式 GC（-XX:+UseStringDeduplication -XX:+DisableExplicitGC），长期运行更稳定。</div></div><button class="switch '+(o.gcTuning?'on':'')+'" data-opt="gcTuning"></button></div>'+
+    '</div>'+
+    '<button class="btn primary" id="optSaveBtn" style="margin-top:12px;width:100%">保存优化设置</button>'+
+  '</div>'+
+  '<div class="card"><h3>游戏内画质优化</h3>'+
+    '<div class="muted">自动备份 options.txt 后写入推荐设置：渲染距离 8、模拟距离 8、快速画质、粒子最少、实体距离 0.75、最大帧率 60、云距离 96、Mipmap 2。</div>'+
+    '<button class="btn" id="optOptionsBtn" style="margin-top:10px;width:100%">一键优化 options.txt（当前版本）</button>'+
+    '<div class="muted" style="margin-top:8px">'+(S.optAdvanced&&S.optAdvanced.optionsResult?'最近结果：'+esc(S.optAdvanced.optionsResult):'')+'</div>'+
+  '</div>'+
+  '<div class="card"><h3>性能模组一键安装</h3>'+
+    '<div class="muted">从 Modrinth 获取与当前游戏版本、加载器匹配的最新性能模组到 mods 目录，安装后需要重启游戏。</div>'+
+    '<div style="margin-top:8px">'+PERF_MODS.map(function(m){
+      return '<label class="checkline"><input type="checkbox" class="perf-check" value="'+m.slug+'" '+(m.slug!=='entityculling'?'checked':'')+'><div><div style="font-weight:600">'+esc(m.name)+'</div><div class="muted">'+esc(m.desc)+'</div></div></label>';
+    }).join('')+'</div>'+
+    '<div class="muted" style="margin-top:6px">检测到的游戏版本：'+esc(((S.info&&S.info.versions)||[]).slice(0,5).join('、')||'未检测到')+'，加载器：'+esc((S.info&&S.info.loaderHint)||'未知')+'</div>'+
+    '<button class="btn primary" id="optModsBtn" style="margin-top:10px;width:100%">安装选中的性能模组</button>'+
+    '<div class="muted" id="optModsResult" style="margin-top:8px"></div>'+
+  '</div>';
+  Array.prototype.forEach.call(document.querySelectorAll('[data-opt]'),function(sw){
+    sw.onclick=function(){
+      var k=sw.getAttribute('data-opt'); S.opt[k]=!S.opt[k]; sw.classList.toggle('on',S.opt[k]);
+    };
+  });
+  document.getElementById('optSaveBtn').onclick=function(){
+    mcwCall('opt.save',{lowMemory:!!S.opt.lowMemory,threadTuning:!!S.opt.threadTuning,gcTuning:!!S.opt.gcTuning})
+      .then(function(){ toast('已保存，下次启动游戏生效'); }).catch(function(e){ toast('保存失败：'+(e.message||e)); });
+  };
+  document.getElementById('optOptionsBtn').onclick=function(){
+    var b=this; b.disabled=true; b.innerHTML='<span class="spinner"></span>正在写入…';
+    mcwCall('opt.applyGameOptions').then(function(r){
+      S.optAdvanced.optionsResult='已优化：'+((r&&r.path)||'options.txt')+(r&&r.backup?'（备份：'+r.backup+'）':'');
+      toast('已应用游戏内画质优化'); renderOpt();
+    }).catch(function(e){ toast('优化失败：'+(e.message||e)); b.disabled=false; b.textContent='一键优化 options.txt（当前版本）'; });
+  };
+  document.getElementById('optModsBtn').onclick=function(){
+    var slugs=[]; Array.prototype.forEach.call(document.querySelectorAll('.perf-check:checked'),function(c){slugs.push(c.value);});
+    if(!slugs.length){ toast('请至少勾选一个模组'); return; }
+    var out=document.getElementById('optModsResult'), btn=this; btn.disabled=true; out.innerHTML='<span class="spinner"></span>准备安装…';
+    installPerfMods(slugs, out).then(function(){ btn.disabled=false; }).catch(function(e){ btn.disabled=false; out.innerHTML='安装失败：'+esc(e.message||e); });
+  };
+}
+var MODRINTH_LOADER={fabric:'fabric',forge:'forge',neoforge:'neoforge',quilt:'quilt',vanilla:'fabric',optifine:'fabric'};
+function installPerfMods(slugs, out){
+  var info=S.info||{}, versions=info.versions||[], gv=versions[0]||'';
+  var loader=MODRINTH_LOADER[(info.loaderHint||'').toLowerCase()]||'fabric';
+  var done=[], failed=[];
+  var chain=Promise.resolve();
+  slugs.forEach(function(slug){
+    chain=chain.then(function(){
+      out.innerHTML='<span class="spinner"></span>正在查询 '+esc(slug)+' …';
+      var q='https://api.modrinth.com/v2/project/'+encodeURIComponent(slug)+'/version?loaders='+encodeURIComponent(JSON.stringify([loader]))+(gv?'&game_versions='+encodeURIComponent(JSON.stringify([gv])):'');
+      return mcwCall('http.request',{url:q,headers:{'User-Agent':'MCWeatherLauncher/0.16 (mobile)'}}).then(function(r){
+        var arr=JSON.parse(r.body||'[]');
+        if(!arr.length){ failed.push(slug+'（没有适配 '+(gv||'当前版本')+'/'+loader+' 的版本）'); return; }
+        var ver=arr[0], file=null;
+        for(var i=0;i<(ver.files||[]).length;i++){ if(ver.files[i].primary){ file=ver.files[i]; break; } }
+        if(!file) file=(ver.files||[])[0]; if(!file) throw new Error('无文件');
+        out.innerHTML='<span class="spinner"></span>正在下载 '+esc(file.filename)+' …';
+        return mcwCall('mods.install',{url:file.url, fileName:file.filename}).then(function(){ done.push(slug); });
+      }).catch(function(e){ failed.push(slug+'：'+(e.message||e)); });
+    });
+  });
+  return chain.then(function(){
+    out.innerHTML='<span class="pill green">成功 '+done.length+' 个</span> '+(failed.length?'<span class="pill amber">失败 '+failed.length+' 个</span><br>'+failed.map(esc).join('<br>'):'')+'<div class="muted" style="margin-top:6px">重启游戏后生效。Sodium/Lithium 需要 Fabric 或兼容加载器；若与现有优化模组冲突请移除重复项。</div>';
+    toast(failed.length?('部分安装失败，成功 '+done.length+' 个'):('已安装 '+done.length+' 个性能模组'));
+  });
+}
+
+/* =========================================================
+   5. 自定义 URL 整合包
+   ========================================================= */
+function renderPack(){
+  var r=S.packResult;
+  app.innerHTML=
+  '<div class="card"><h3>自定义网址整合包</h3>'+
+    '<div class="muted">输入整合包的直链（.zip 或 Modrinth .mrpack），下载后自动解压到当前游戏目录。适合从网盘直链、GitHub Release 等地址安装整合包。</div>'+
+    '<label class="field" style="margin-top:10px"><span>整合包直链 URL</span><input type="url" id="packUrl" placeholder="https://example.com/modpack.zip"></label>'+
+    '<button class="btn primary" id="packInstallBtn" style="width:100%">下载并安装整合包</button>'+
+    '<div class="row" style="margin-top:10px"><button class="btn grow" id="packPickFileBtn">从本地文件安装（zip / mrpack）</button></div>'+
+    '<div class="muted" style="margin-top:8px">当前游戏目录：<span class="mono">'+esc((S.info&&S.info.gameDir)||'—')+'</span></div>'+
+    '<div id="packResult" style="margin-top:10px">'+(r?'<div class="card" style="margin:0;background:var(--panel2)"><h3 style="font-size:13px">安装结果</h3><div class="muted" style="white-space:pre-wrap">'+esc(r)+'</div></div>':'')+'</div>'+
+  '</div>'+
+  '<div class="card"><h3>说明</h3><div class="muted">· .zip 整合包：解压内容到游戏目录（自动剥离单一顶层文件夹，例如 “整合包名/mods/…” → “mods/…”）。<br>· .mrpack：读取 modrinth.index.json，下载其中列出的全部模组/资源包到对应位置，并解压 overrides。<br>· 安装前请确认整合包与当前启动器版本兼容；大型整合包需要保持应用在前台并耐心等待。</div></div>';
+  document.getElementById('packInstallBtn').onclick=function(){
+    var url=(document.getElementById('packUrl').value||'').trim();
+    if(!/^https?:\/\//i.test(url)){ toast('请输入 http/https 开头的直链'); return; }
+    var btn=this, out=document.getElementById('packResult'); btn.disabled=true; btn.innerHTML='<span class="spinner"></span>正在下载并安装…';
+    out.innerHTML='<div class="muted"><span class="spinner"></span>正在下载整合包，请保持应用在前台…</div>';
+    mcwCall('modpack.installUrl',{url:url}).then(function(res){
+      var msg=(res&&res.summary)||'安装完成';
+      S.packResult=msg; renderPack();
+    }).catch(function(e){ out.innerHTML='<div class="banner" style="margin:0">安装失败：'+esc(e.message||e)+'</div>'; })
+      .then(function(){ btn.disabled=false; btn.textContent='下载并安装整合包'; });
+  };
+  document.getElementById('packPickFileBtn').onclick=function(){
+    pickFiles('.zip,.mrpack',false,function(files){
+      var f=files&&files[0]; if(!f) return;
+      toast('正在读取 '+f.name+' …');
+      var out=document.getElementById('packResult'); out.innerHTML='<div class="muted"><span class="spinner"></span>正在导入本地整合包…</div>';
+      readFileBase64(f,function(b64){
+        mcwCall('modpack.installBase64',{name:f.name, data:b64}).then(function(res){
+          S.packResult=(res&&res.summary)||'安装完成'; renderPack();
+        }).catch(function(e){ out.innerHTML='<div class="banner" style="margin:0">安装失败：'+esc(e.message||e)+'</div>'; });
+      });
+    });
+  };
+}
+
+/* =========================================================
+   6. AI 启动诊断
+   ========================================================= */
+function analyzeLog(log, crash){
+  var issues=[], ls=String(log||'').split(/\r?\n/);
+  function has(re){ return re.test(log||'') || re.test(crash||''); }
+  function findLines(re){ var o=[]; for(var i=0;i<ls.length;i++){ if(re.test(ls[i])) o.push(ls[i].trim()); } return o.slice(-3); }
+  if(!log && !crash){
+    issues.push({level:'warn', title:'没有找到启动日志', detail:'还没有启动过游戏，或日志路径不可用。请先启动一次游戏再回来诊断。', lines:[]});
+    return issues;
+  }
+  if(has(/OutOfMemoryError|Java heap space|GC overhead limit exceeded/i)){
+    var ol=findLines(/OutOfMemoryError|Java heap space|GC overhead limit exceeded/i);
+    issues.push({level:'error', title:'游戏内存不足', detail:'日志出现 OutOfMemoryError。请降低渲染距离/模拟距离，关闭多余模组，或在启动器「设置」里适当调整内存分配；也可以先开启「低内存优化」。', lines:ol});
+  }
+  if(has(/UnsupportedClassVersionError|class file version|Unsupported major\.minor/i)){
+    var l2=findLines(/UnsupportedClassVersionError|class file version|Unsupported major\.minor/i);
+    var m=l2[0]&&l2[0].match(/class file version ([\d.]+)/i);
+    issues.push({level:'error', title:'Java 版本不匹配', detail:'该版本/模组需要更高版本的 Java（例如日志里的 class file version '+(m?m[1]:'')+'）。请在启动器设置中切换到对应的 Java 版本（如 17/21），不要用错版本。', lines:l2});
+  }
+  if(has(/NoClassDefFoundError|ClassNotFoundException|NoSuchMethodError|NoSuchFieldError|IncompatibleClassChangeError/i)){
+    var l3=findLines(/NoClassDefFoundError|ClassNotFoundException|NoSuchMethodError|NoSuchFieldError|IncompatibleClassChangeError/i);
+    issues.push({level:'error', title:'缺少依赖或模组版本不兼容', detail:'出现类缺失/方法不存在错误。通常是缺少前置模组、模组与游戏版本不匹配，或装了重复/冲突的模组。请逐个禁用最近安装的模组，并检查前置是否完整。', lines:l3});
+  }
+  if(has(/Mixin apply failed|MixinTransformerError|InvalidMixin|Mixin.*error/i)){
+    var l4=findLines(/Mixin apply failed|MixinTransformerError|InvalidMixin/i);
+    issues.push({level:'error', title:'Mixin 注入失败（模组冲突）', detail:'某个模组混入失败，多为模组版本不兼容或功能重叠。请查看日志里 "Mixin apply failed" 附近的模组名并移除或更新该模组；Sodium 与 OptiFine 等不要同时安装。', lines:l4});
+  }
+  if(has(/Pixel format not accelerated|Could not create GL context|EGL_BAD|GL_INVALID|Failed to create.*context|OpenGL|GLFW error|vkCreateInstance/i)){
+    var l5=findLines(/Pixel format not accelerated|Could not create GL context|EGL_BAD|GL_INVALID|GLFW error/i);
+    issues.push({level:'error', title:'图形渲染/驱动初始化失败', detail:'日志出现 OpenGL/EGL/GLFW 上下文错误。可以尝试在启动器设置里切换渲染器（如 MobileGlues / gl4es / ANGLE / Zink），更新手机 GPU 驱动，或关闭光影/高画质选项。', lines:l5});
+  }
+  if(has(/Missing or unsupported mandatory dependencies|requires .* which is missing|Mod .* requires/i)){
+    var l6=findLines(/Missing or unsupported mandatory dependencies|requires .* which is missing|Mod .* requires/i);
+    issues.push({level:'error', title:'模组缺少前置', detail:'整合包/模组缺少必需的前置模组。请根据日志中 "requires" 提到的模组名称补装对应前置，或下载完整整合包。', lines:l6});
+  }
+  if(has(/java\.lang\.NoSuchMethodError|AbstractMethodError|VerifyError/i)){
+    issues.push({level:'warn', title:'模组 API 不兼容', detail:'可能出现 NoSuchMethodError / VerifyError，请确认所有模组都适配当前 Minecraft 版本和加载器版本。', lines:findLines(/NoSuchMethodError|AbstractMethodError|VerifyError/i)});
+  }
+  if(has(/Exception in thread "main"|A fatal error has been detected|SIGSEGV|hs_err_pid/i)){
+    var l7=findLines(/Exception in thread "main"|A fatal error has been detected|SIGSEGV|hs_err_pid/i);
+    issues.push({level:'error', title:'JVM 崩溃 / 主线程异常', detail:'Java 虚拟机发生了严重错误或主线程崩溃。可先关闭实验性优化（如线程调优）重试，确认不是内存分配过大；若仍崩溃请查看 crash-reports 中的 hs_err 或崩溃报告。', lines:l7});
+  }
+  if(has(/Failed to login|AuthenticationException|Invalid credentials|401 Unauthorized/i)){
+    issues.push({level:'warn', title:'账号登录/验证失败', detail:'日志出现登录验证失败，请重新登录正版账号，或检查网络与系统时间是否准确。', lines:findLines(/Failed to login|AuthenticationException|Invalid credentials|401 Unauthorized/i)});
+  }
+  if(!issues.length){
+    issues.push({level:'ok', title:'未发现明显致命错误', detail:'最近日志里没有匹配到常见错误关键词。若游戏仍然闪退，请把完整 latest.log 或 crash-reports 里的报告交给在线 AI 分析，或查看日志末尾的异常堆栈。', lines:findLines(/ERROR|FATAL|Exception|Caused by/i)});
+  }
+  return issues;
+}
+function renderAI(){
+  var d=S.diag, issues=d?analyzeLog(d.log,d.crash):null;
+  var ai=S.settings||{};
+  app.innerHTML=
+  '<div class="card"><h3>启动错误诊断</h3>'+
+    '<div class="muted">读取最近一次游戏日志（latest.log）和最新崩溃报告，自动用中文告诉你“问题在哪、怎么修”，不需要自己翻一大片日志。</div>'+
+    '<button class="btn primary" id="diagBtn" style="width:100%;margin-top:10px">一键诊断最近一次启动</button>'+
+    (d?'<div class="muted mono" style="margin-top:8px">日志：'+esc(d.logFile||'未找到')+'</div>':'')+
+    '<div id="diagResult" style="margin-top:10px">'+
+      (issues? issues.map(function(x){ return '<div class="diag-item '+x.level+'"><div class="dt">'+esc(x.title)+'</div><div class="dd">'+esc(x.detail)+'</div>'+
+        (x.lines&&x.lines.length?'<pre class="logbox">'+esc(x.lines.join('\n'))+'</pre>':'')+'</div>'; }).join('') : '')+
+    '</div>'+
+    (d&&d.crash?'<details style="margin-top:10px"><summary class="muted">查看崩溃报告末尾</summary><pre class="logbox">'+esc(String(d.crash).slice(-3000))+'</pre></details>':'')+
+    (d&&d.log?'<details style="margin-top:8px"><summary class="muted">查看日志末尾（'+esc(d.source||'latest.log')+'）</summary><pre class="logbox">'+esc(String(d.log).slice(-5000))+'</pre></details>':'')+
+  '</div>'+
+  '<div class="card"><h3>在线 AI 进一步分析（可选）</h3>'+
+    '<div class="muted">支持 OpenAI 兼容接口（可填 DeepSeek、通义、OpenAI 等）。密钥只保存在本机工具箱设置中；不填写也可以使用上面的本地诊断。</div>'+
+    '<label class="field" style="margin-top:10px"><span>接口地址（/chat/completions）</span><input type="url" id="aiEndpoint" value="'+esc(ai.aiEndpoint||'https://api.deepseek.com/chat/completions')+'" placeholder="https://api.deepseek.com/chat/completions"></label>'+
+    '<div class="grid2"><label class="field"><span>模型</span><input type="text" id="aiModel" value="'+esc(ai.aiModel||'deepseek-chat')+'" placeholder="deepseek-chat"></label>'+
+    '<label class="field"><span>API Key</span><input type="password" id="aiKey" value="'+esc(ai.aiKey||'')+'" placeholder="sk-..."></label></div>'+
+    '<button class="btn" id="aiSaveBtn" style="width:100%">保存 AI 设置</button>'+
+    '<button class="btn primary" id="aiAskBtn" style="width:100%;margin-top:8px" '+(d?'':'disabled')+'>让 AI 进一步分析这次启动错误</button>'+
+    '<div id="aiAnswer" class="muted" style="margin-top:10px;white-space:pre-wrap;line-height:1.7"></div>'+
+  '</div>';
+  document.getElementById('diagBtn').onclick=function(){
+    var b=this; b.disabled=true; b.innerHTML='<span class="spinner"></span>正在读取日志并分析…';
+    mcwCall('ai.diagnose').then(function(res){ S.diag=res||{}; renderAI(); })
+      .catch(function(e){ b.disabled=false; b.textContent='一键诊断最近一次启动'; toast('诊断失败：'+(e.message||e)); });
+  };
+  document.getElementById('aiSaveBtn').onclick=function(){
+    S.settings.aiEndpoint=document.getElementById('aiEndpoint').value.trim();
+    S.settings.aiModel=document.getElementById('aiModel').value.trim();
+    S.settings.aiKey=document.getElementById('aiKey').value.trim();
+    mcwCall('settings.set',{value:S.settings}).then(function(){ toast('AI 设置已保存'); }).catch(function(e){ toast('保存失败：'+(e.message||e)); });
+  };
+  document.getElementById('aiAskBtn').onclick=function(){
+    if(!S.diag){ toast('请先点击“一键诊断”读取日志'); return; }
+    var ep=S.settings.aiEndpoint||'https://api.deepseek.com/chat/completions';
+    var model=S.settings.aiModel||'deepseek-chat', key=S.settings.aiKey||'';
+    if(!key){ toast('请先填写并保存 API Key'); return; }
+    var ans=document.getElementById('aiAnswer'), b=this; b.disabled=true; ans.innerHTML='<span class="spinner"></span>AI 正在分析日志，请稍候…';
+    var prompt='你是 Minecraft Java 版手机启动器（Amethyst/Pojav 系）排错专家。下面是一次启动的日志末尾和崩溃报告。请用中文简洁回答：1) 最可能的根本原因；2) 在手机启动器里能直接做的修复步骤；3) 如果信息不足还需要看什么。不要输出大段原文。\n\n平台：'+(S.info?S.info.platform:'mobile')+'\n游戏版本：'+((S.info&&S.info.versions)||[]).join(', ')+'\n\n【日志末尾】\n'+String(S.diag.log||'').slice(-7000)+'\n\n【崩溃报告】\n'+String(S.diag.crash||'').slice(-2500);
+    mcwCall('http.request',{url:ep,method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify({model:model,temperature:0.2,messages:[{role:'user',content:prompt}]})})
+      .then(function(r){
+        var data=JSON.parse(r.body||'{}');
+        var txt=(data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content)||(data.error&&data.error.message)||r.body||'AI 返回为空';
+        ans.textContent=txt;
+      }).catch(function(e){ ans.textContent='在线 AI 请求失败：'+(e.message||e); })
+      .then(function(){ b.disabled=false; });
+  };
+}
+
+/* ---------- render dispatch ---------- */
+function render(){
+  if(!S.info) return;
+  if(S.tab==='record'){ renderRecord(); loadRecordFiles(); }
+  else if(S.tab==='music'){ renderMusic(); if(!S.music.songs.length) loadLocalSongs(false); }
+  else if(S.tab==='maps'){ renderMaps(); loadMaps(); }
+  else if(S.tab==='opt'){ mcwCall('opt.get').then(function(o){ S.opt=Object.assign({lowMemory:false,threadTuning:false,gcTuning:false},o||{}); if(S.tab==='opt') renderOpt(); }).catch(function(e){ toast('读取优化设置失败：'+(e.message||e)); renderOpt(); }); }
+  else if(S.tab==='pack'){ renderPack(); }
+  else if(S.tab==='ai'){ renderAI(); }
+}
+var recPoll=setInterval(function(){
+  if(!S.info) return;
+  if(S.tab==='record' || S.record.recording) refreshRecordStatus();
+},1000);
+boot();
+})();
+</script>
+</body>
+</html>

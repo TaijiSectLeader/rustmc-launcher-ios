@@ -158,6 +158,8 @@ add_executable(AngelAuraAmethyst
   MinecraftOptionUtils.m
   MinecraftResourceDownloadTask.m
   MinecraftResourceUtils.m
+  McwBridge.m
+  McwToolsViewController.m
   PickTextField.m
   PLLogOutputView.m
   PLPickerView.m
@@ -197,6 +199,7 @@ target_link_libraries(AngelAuraAmethyst
   "-framework GameController"
   "-framework IOKit"
   "-framework QuartzCore"
+  "-framework ReplayKit"
   "-framework UIKit"
   "-framework UniformTypeIdentifiers"
   "-framework UnzipKit"

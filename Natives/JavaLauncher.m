@@ -72,30 +72,54 @@ void init_loadCustomEnv() {
 
 void init_loadCustomJvmFlags(int* argc, const char** argv) {
     NSString *jvmargs = [PLProfiles resolveKeyForCurrentProfile:@"javaArgs"];
-    if (jvmargs == nil) return;
-    // Make the separator happy
-    jvmargs = [jvmargs stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceCharacterSet];
-    jvmargs = [@" " stringByAppendingString:jvmargs];
+    if (jvmargs != nil) {
+        // Make the separator happy
+        jvmargs = [jvmargs stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceCharacterSet];
+        jvmargs = [@" " stringByAppendingString:jvmargs];
 
-    NSLog(@"[JavaLauncher] Reading custom JVM flags");
-    NSArray *argsToPurge = @[@"Xms", @"Xmx", @"d32", @"d64"];
-    for (NSString *arg in [jvmargs componentsSeparatedByString:@" -"]) {
-        NSString *jvmarg = [arg stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceCharacterSet];
-        if (jvmarg.length == 0) continue;
-        BOOL ignore = NO;
-        for (NSString *argToPurge in argsToPurge) {
-            if ([jvmarg hasPrefix:argToPurge]) {
-                NSLog(@"[JavaLauncher] Ignored JVM flag: -%@", jvmarg);
-                ignore = YES;
-                break;
+        NSLog(@"[JavaLauncher] Reading custom JVM flags");
+        NSArray *argsToPurge = @[@"Xms", @"Xmx", @"d32", @"d64"];
+        for (NSString *arg in [jvmargs componentsSeparatedByString:@" -"]) {
+            NSString *jvmarg = [arg stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceCharacterSet];
+            if (jvmarg.length == 0) continue;
+            BOOL ignore = NO;
+            for (NSString *argToPurge in argsToPurge) {
+                if ([jvmarg hasPrefix:argToPurge]) {
+                    NSLog(@"[JavaLauncher] Ignored JVM flag: -%@", jvmarg);
+                    ignore = YES;
+                    break;
+                }
             }
+            if (ignore) continue;
+
+            ++*argc;
+            argv[*argc] = [@"-" stringByAppendingString:jvmarg].UTF8String;
+
+            NSLog(@"[JavaLauncher] Added custom JVM flag: %s", argv[*argc]);
         }
-        if (ignore) continue;
+    }
 
+    // MC Weather 工具箱：低内存 / 启动线程 / GC 优化（可在手机版工具箱中开关）
+    NSUserDefaults *mcwDefaults = NSUserDefaults.standardUserDefaults;
+    NSMutableArray<NSString *> *mcwFlags = [NSMutableArray array];
+    if ([mcwDefaults boolForKey:@"mcw_opt_low_memory"]) {
+        [mcwFlags addObjectsFromArray:@[@"-XX:+UseG1GC", @"-XX:G1NewSizePercent=20", @"-XX:G1ReservePercent=20",
+                                        @"-XX:MaxGCPauseMillis=50", @"-XX:+ParallelRefProcEnabled"]];
+    }
+    if ([mcwDefaults boolForKey:@"mcw_opt_gc_tuning"]) {
+        [mcwFlags addObjectsFromArray:@[@"-XX:+UseStringDeduplication", @"-XX:+DisableExplicitGC"]];
+    }
+    if ([mcwDefaults boolForKey:@"mcw_opt_thread_tuning"]) {
+        NSInteger cores = NSProcessInfo.processInfo.activeProcessorCount;
+        NSInteger mainPool = MAX(2, cores - 1);
+        NSInteger bootPool = MAX(2, cores / 2);
+        [mcwFlags addObject:[NSString stringWithFormat:@"-DminecraftMainThreadPoolSize=%ld", (long)mainPool]];
+        [mcwFlags addObject:[NSString stringWithFormat:@"-DminecraftBootstrapThreadPoolSize=%ld", (long)bootPool]];
+    }
+    for (NSString *flag in mcwFlags) {
         ++*argc;
-        argv[*argc] = [@"-" stringByAppendingString:jvmarg].UTF8String;
-
-        NSLog(@"[JavaLauncher] Added custom JVM flag: %s", argv[*argc]);
+        argv[*argc] = strdup(flag.UTF8String);
+        NSLog(@"[JavaLauncher] Added MCW optimization flag: %s", argv[*argc]);
     }
 }
 

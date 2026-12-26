@@ -49,8 +49,8 @@ jobs:
         run: |
           export PATH="$(brew --prefix make)/libexec/gnubin:$(brew --prefix)/bin:$PATH"
           JOBS=$(sysctl -n hw.ncpu)
-          gmake VERSION=0.15.0 SLIMMED=1 PLATFORM=2 BOOTJDK="$JAVA_HOME/bin" -j"$JOBS" package
-          gmake VERSION=0.15.0 SLIMMED=1 PLATFORM=2 BOOTJDK="$JAVA_HOME/bin" TROLLSTORE_JIT_ENT=1 -j"$JOBS" package
+          gmake VERSION=0.16.0 SLIMMED=1 PLATFORM=2 BOOTJDK="$JAVA_HOME/bin" -j"$JOBS" package
+          gmake VERSION=0.16.0 SLIMMED=1 PLATFORM=2 BOOTJDK="$JAVA_HOME/bin" TROLLSTORE_JIT_ENT=1 -j"$JOBS" package
 
       - name: List artifacts
         run: ls -lh artifacts/
@@ -58,7 +58,7 @@ jobs:
       - name: Upload IPA artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: mc-weather-launcher-ios-0.15.0
+          name: mc-weather-launcher-ios-0.16.0
           path: |
             artifacts/*.ipa
             artifacts/*.tipa
