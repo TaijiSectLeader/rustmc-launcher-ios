@@ -44,7 +44,7 @@
     ]];
 
     NSBundle *bundle = NSBundle.mainBundle;
-    NSURL *indexURL = [bundle URLForResource:@"index" withExtension:@"html" inDirectory:@"mcw_tools"];
+    NSURL *indexURL = [bundle URLForResource:@"index" withExtension:@"html" subdirectory:@"mcw_tools"];
     if (!indexURL) {
         indexURL = [bundle URLForResource:@"index" withExtension:@"html"];
     }
