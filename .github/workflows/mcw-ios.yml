@@ -6,7 +6,7 @@ on:
 jobs:
   build-ios:
     name: Build TrollStore IPA
-    runs-on: macos-13
+    runs-on: macos-15-intel
     timeout-minutes: 120
     steps:
       - name: Checkout with submodules
