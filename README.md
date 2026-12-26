@@ -7,6 +7,7 @@
 - Bundle ID：`com.taijisectleader.mcweather`
 - 安装包：GitHub Actions → **MC Weather iOS build** → 下载 `mc-weather-launcher-ios-0.15.0` 产物
 - 巨魔安装：安装 `*.slimmed-*-ios-trollstore.tipa` 或 `*-ios-trollstore.tipa`（带 JIT / 提高内存上限 entitlement）
+- 安装说明：[iOS安装说明.md](iOS安装说明.md)
 
 ---
 
