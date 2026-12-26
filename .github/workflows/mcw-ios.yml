@@ -6,7 +6,7 @@ on:
 jobs:
   build-ios:
     name: Build TrollStore IPA
-    runs-on: macos-15
+    runs-on: macos-26-intel
     timeout-minutes: 120
     steps:
       - name: Checkout with submodules
@@ -27,11 +27,14 @@ jobs:
           HOMEBREW_NO_INSTALL_CLEANUP: '1'
         run: brew install make
 
-      - name: Install ldid
-        env:
-          HOMEBREW_NO_AUTO_UPDATE: '1'
-          HOMEBREW_NO_INSTALL_CLEANUP: '1'
-        run: brew install ldid
+      - name: Install prebuilt ldid
+        run: |
+          mkdir -p "$RUNNER_TEMP/bin"
+          curl -fsSL -o "$RUNNER_TEMP/bin/ldid" \
+            https://github.com/ProcursusTeam/ldid/releases/download/v2.1.5-procursus8/ldid_macosx_x86_64
+          chmod +x "$RUNNER_TEMP/bin/ldid"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/bin/ldid" -v 2>&1 | head -1 || true
 
       - name: Show toolchain
         run: |
